@@ -3,6 +3,8 @@ import { Briefcase, GraduationCap, MapPin, Newspaper, Target, type LucideIcon } 
 import type { Education, Experience, SiteSettings, SkillGroup } from "@prisma/client";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { isOngoing, tidy } from "@/lib/site";
+import { linkCompanies } from "@/lib/companies";
+import { CompanyText } from "@/components/site/CompanyText";
 
 interface AboutProps {
   settings: SiteSettings;
@@ -62,6 +64,9 @@ export function About({ settings, experience, education, skills, postCount }: Ab
 
   if (!showBio && facts.length === 0) return null;
 
+  // Biyografide her şirket adı yalnız ilk geçtiği yerde bağlantı olur.
+  const linkedInBio = new Set<string>();
+
   return (
     <section id="about" aria-labelledby="about-heading" className="mx-auto max-w-6xl px-6 py-14 md:py-20">
       <SectionHeading id="about-heading" title="Hakkımda" />
@@ -71,7 +76,9 @@ export function About({ settings, experience, education, skills, postCount }: Ab
           <div className="card p-7 md:p-10">
             <div className="max-w-[65ch] space-y-5 text-[1.0625rem] leading-[1.75] text-ink-2 md:text-lg">
               {bioParagraphs.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
+                <p key={index}>
+                  <CompanyText parts={linkCompanies(paragraph, linkedInBio)} />
+                </p>
               ))}
             </div>
           </div>
@@ -91,7 +98,9 @@ export function About({ settings, experience, education, skills, postCount }: Ab
                         {fact.detail}
                       </Link>
                     ) : (
-                      <p className="text-sm text-ink-2">{fact.detail}</p>
+                      <p className="text-sm text-ink-2">
+                        <CompanyText parts={linkCompanies(fact.detail)} />
+                      </p>
                     ))}
                 </div>
               </li>

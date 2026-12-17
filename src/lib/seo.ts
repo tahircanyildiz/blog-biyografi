@@ -19,6 +19,7 @@ import {
   truncate,
 } from "@/lib/site";
 import { splitTags } from "@/lib/content";
+import { findCompany } from "@/lib/companies";
 
 type OpenGraph = NonNullable<Metadata["openGraph"]>;
 type JsonLdNode = Record<string, unknown>;
@@ -124,6 +125,17 @@ export function personRef(settings: SiteSettings): JsonLdNode {
   });
 }
 
+/** Şirket adı + (biliniyorsa) resmi adresi ve Wikidata/LinkedIn kayıtları. */
+function organizationNode(name: string): JsonLdNode {
+  const company = findCompany(name);
+  return compact({
+    "@type": "Organization",
+    name,
+    url: company?.url,
+    sameAs: company?.sameAs,
+  });
+}
+
 export function personNode(input: {
   settings: SiteSettings;
   socialLinks: SocialLink[];
@@ -151,9 +163,7 @@ export function personNode(input: {
     jobTitle: tidy(current?.role) || tidy(settings.roleTitle) || undefined,
     description: truncate(settings.bio, 300) || undefined,
     sameAs: socialLinks.map((link) => link.url).filter(isHttpUrl),
-    worksFor: current?.company
-      ? { "@type": "Organization", name: tidy(current.company) }
-      : undefined,
+    worksFor: current?.company ? organizationNode(tidy(current.company)) : undefined,
     alumniOf: schools.map((name) => ({ "@type": "EducationalOrganization", name })),
     address: locality
       ? compact({

@@ -2,6 +2,7 @@ import { getHomePageData } from "@/lib/content";
 import { getAllPostsSafe } from "@/lib/posts";
 import { blogDescription, homeDescription, siteName } from "@/lib/seo";
 import { absoluteUrl, isOngoing, tidy, truncate } from "@/lib/site";
+import { findCompany } from "@/lib/companies";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,10 @@ export async function GET() {
 
   const facts = [
     tidy(settings.roleTitle) && `- Unvan: ${tidy(settings.roleTitle)}`,
-    current && `- Şu anki pozisyon: ${tidy(current.role)}, ${tidy(current.company)}`,
+    current &&
+      `- Şu anki pozisyon: ${tidy(current.role)}, ${tidy(current.company)}${
+        findCompany(current.company) ? ` (${findCompany(current.company)!.url})` : ""
+      }`,
     tidy(settings.location) && `- Konum: ${tidy(settings.location)}`,
     posts.length > 0 && `- Blog: ${posts.length} yazı (Türkçe)`,
   ].filter(Boolean) as string[];

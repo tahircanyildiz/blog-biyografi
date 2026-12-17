@@ -2,6 +2,7 @@ import type { Experience as ExperienceItem } from "@prisma/client";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { splitTags } from "@/lib/content";
 import { isOngoing, tidy } from "@/lib/site";
+import { findCompany } from "@/lib/companies";
 
 interface ExperienceProps {
   items: ExperienceItem[];
@@ -46,9 +47,20 @@ export function Experience({ items }: ExperienceProps) {
                         {meta.map((part, index) => (
                           <span key={part}>
                             {index > 0 && ", "}
-                            <span className={index === 0 ? "font-medium text-ink-2" : "capitalize"}>
-                              {part}
-                            </span>
+                            {index === 0 && findCompany(part) ? (
+                              <a
+                                href={findCompany(part)!.url}
+                                className="text-link font-medium"
+                                target="_blank"
+                                rel="noopener"
+                              >
+                                {part}
+                              </a>
+                            ) : (
+                              <span className={index === 0 ? "font-medium text-ink-2" : "capitalize"}>
+                                {part}
+                              </span>
+                            )}
                           </span>
                         ))}
                       </p>

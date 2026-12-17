@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, Schibsted_Grotesk } from "next/font/google";
 import { GoogleAnalytics } from "@/components/site/GoogleAnalytics";
+import { WebChat } from "@/components/site/WebChat";
 import { getSiteSettings } from "@/lib/content";
 import { SITE_LOCALE, SITE_URL, absoluteUrl } from "@/lib/site";
 import { homeDescription, homeTitle, siteName } from "@/lib/seo";
@@ -114,6 +115,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <GoogleAnalytics measurementId={settings.googleAnalyticsId} />
         )}
         {children}
+        <WebChat />
       </body>
     </html>
   );
